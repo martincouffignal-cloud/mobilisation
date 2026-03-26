@@ -1,66 +1,228 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Développer son groupe local</title>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parcours mobilisation</title>
   <style>
     body {
-      font-family: Arial;
-      text-align: center;
-      margin-top: 100px;
-      background: #f5f5f5;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      width: 100%;
+      max-width: 700px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 32px;
+    }
+
+    .step {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 10px;
     }
 
     h1 {
-      color: #333;
+      font-size: 28px;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    p {
+      font-size: 18px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     button {
-      padding: 15px 25px;
-      font-size: 16px;
-      border-radius: 10px;
       border: none;
-      background: #007BFF;
-      color: white;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 16px;
       cursor: pointer;
-      transition: 0.2s;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
     button:hover {
-      background: #0056b3;
+      transform: translateY(-1px);
+      opacity: 0.95;
     }
 
-    #texte {
-      margin-top: 30px;
-      font-size: 22px;
-      color: #222;
+    .primary {
+      background: #1d4ed8;
+      color: white;
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .back {
+      margin-top: 20px;
+      background: transparent;
+      color: #6b7280;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 18px;
+      background: #eff6ff;
+      border-radius: 12px;
+      border-left: 5px solid #1d4ed8;
     }
   </style>
 </head>
-
 <body>
+  <div class="card">
+    <div class="step" id="stepLabel">Parcours</div>
+    <h1 id="title">Chargement...</h1>
+    <p id="text"></p>
+    <div class="buttons" id="buttons"></div>
+    <button class="back" id="backButton" style="display:none;">← Retour</button>
+  </div>
 
-<h1>Mon mini site</h1>
-<p>Teste l’interaction :</p>
+  <script>
+    const tree = {
+      start: {
+        step: "Étape 1",
+        title: "Y a-t-il déjà un RGL ou un équipier ?",
+        text: "Répondez pour orienter le parcours de mobilisation.",
+        choices: [
+          { label: "Oui", next: "binome" },
+          { label: "Non", next: "recruter_rgl" }
+        ]
+      },
 
-<button onclick="changerTexte()">Clique ici</button>
+      recruter_rgl: {
+        step: "Étape 2",
+        title: "Objectif : recruter des équipiers ou un RGL",
+        text: "Commencez par les actions les plus rentables pour identifier des personnes prêtes à s’impliquer.",
+        choices: [
+          { label: "Voir les actions recommandées", next: "actions_recrutement" }
+        ]
+      },
 
-<p id="texte"></p>
+      actions_recrutement: {
+        step: "Actions recommandées",
+        title: "Priorités de recrutement",
+        text: "Actions à envisager : mailing d’appel à volontaires, phoning d’adhérents, phoning de sympathisants, phoning de potes, apéro +1.",
+        choices: [
+          { label: "Revenir au début", next: "start" }
+        ]
+      },
 
-<script>
-function changerTexte() {
-  const messages = [
-    "Ça fonctionne 👍",
-    "Tu viens de coder un site 👌",
-    "Prochaine étape : le mettre en ligne",
-    "Pas mal du tout"
-  ];
+      binome: {
+        step: "Étape 2",
+        title: "Y a-t-il déjà un binôme paritaire ?",
+        text: "Cette étape permet de vérifier si l’équipe locale est suffisamment structurée pour passer à l’accueil.",
+        choices: [
+          { label: "Oui", next: "premier_evenement" },
+          { label: "Non", next: "recruter_equipier" }
+        ]
+      },
 
-  const random = Math.floor(Math.random() * messages.length);
-  document.getElementById("texte").innerText = messages[random];
-}
-</script>
+      recruter_equipier: {
+        step: "Étape 3",
+        title: "Objectif : recruter une équipière ou un RGL",
+        text: "Avant d’aller plus loin, il faut consolider l’équipe locale.",
+        choices: [
+          { label: "Voir les actions recommandées", next: "actions_recrutement" }
+        ]
+      },
 
+      premier_evenement: {
+        step: "Étape 3",
+        title: "Le GL a-t-il réalisé son premier événement d’accueil ?",
+        text: "Cette étape permet d’orienter soit vers un premier format simple, soit vers un approfondissement de la dynamique locale.",
+        choices: [
+          { label: "Oui", next: "formats_avances" },
+          { label: "Non", next: "formats_accueil" }
+        ]
+      },
+
+      formats_accueil: {
+        step: "Formats d’accueil",
+        title: "Commencer par un format simple",
+        text: "Formats recommandés : apéro politique, visio d’accueil.",
+        choices: [
+          { label: "Revenir au début", next: "start" }
+        ]
+      },
+
+      formats_avances: {
+        step: "Formats d’animation",
+        title: "L’équipe peut aller vers des formats plus structurés",
+        text: "Formats recommandés : apéro politique, fresque de la politique, apéro débat, apéro conférence, formation.",
+        choices: [
+          { label: "Revenir au début", next: "start" }
+        ]
+      }
+    };
+
+    let currentNode = "start";
+    const historyStack = [];
+
+    const stepLabel = document.getElementById("stepLabel");
+    const title = document.getElementById("title");
+    const text = document.getElementById("text");
+    const buttons = document.getElementById("buttons");
+    const backButton = document.getElementById("backButton");
+
+    function renderNode(nodeKey) {
+      const node = tree[nodeKey];
+      currentNode = nodeKey;
+
+      stepLabel.textContent = node.step || "";
+      title.textContent = node.title || "";
+      text.textContent = node.text || "";
+
+      buttons.innerHTML = "";
+
+      node.choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.textContent = choice.label;
+        btn.className = choice.label.toLowerCase() === "oui" || choice.label.toLowerCase().includes("voir")
+          ? "primary"
+          : "secondary";
+
+        btn.addEventListener("click", () => {
+          historyStack.push(currentNode);
+          renderNode(choice.next);
+        });
+
+        buttons.appendChild(btn);
+      });
+
+      backButton.style.display = historyStack.length ? "inline-block" : "none";
+    }
+
+    backButton.addEventListener("click", () => {
+      if (historyStack.length) {
+        const previous = historyStack.pop();
+        renderNode(previous);
+      }
+    });
+
+    renderNode("start");
+  </script>
 </body>
 </html>
